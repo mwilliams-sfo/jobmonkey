@@ -3,6 +3,7 @@
 // interest, negative reputation or unresponsiveness.
 const companyExclusions = [
   /Apex Systems/,
+  /Avance\b/,
   /Braintrust/,
   /Capgemini/,
   /Clera/,
@@ -15,6 +16,7 @@ const companyExclusions = [
   /Infojini/,
   /Infosys/,
   /Jobs via Dice/,
+  /KellyMitchell/,
   /Motion Recruitment/,
   /Net2Source/,
   /NTT DATA/,
@@ -26,6 +28,7 @@ const companyExclusions = [
   /Verticalmove/,
   /Wipro/,
 
+  /Affirm/,
   /Amazon/,
   /Anduril/,
   /Anthropic/,
@@ -36,6 +39,7 @@ const companyExclusions = [
   /ByteDance/,
   /Canonical/,
   /Cash App/,
+  /Cloudflare/,
   /CoreWeave/,
   /DoorDash/,
   /EarnIn/,
@@ -57,6 +61,7 @@ const companyExclusions = [
   /Rivian/,
   /Robinhood/,
   /Roblox/,
+  /Samsung/,
   /Shopify/,
   /SiriusXM/,
   /SpaceX/,
@@ -67,6 +72,7 @@ const companyExclusions = [
   /Tools for Humanity/,
   /Walmart/,
   /Wells Fargo/,
+  /Whatsapp/,
   /^World$/,
 
   /\w+AI\b/,
