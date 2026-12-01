@@ -3,6 +3,7 @@
 // interest, negative reputation or unresponsiveness.
 const companyExclusions = [
   /Apex Systems/,
+  /^Avance\b/,
   /Braintrust/,
   /Capgemini/,
   /Clera/,
@@ -15,6 +16,7 @@ const companyExclusions = [
   /Infojini/,
   /Infosys/,
   /Jobs via Dice/,
+  /Kelly Mitchell/,
   /Motion Recruitment/,
   /Net2Source/,
   /NTT DATA/,
