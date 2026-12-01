@@ -1,5 +1,5 @@
 
-import {isExcludedCompany, isExcludedTitle} from '../filter';
+import {isExcludedCompany, isExcludedTitle, isExcludedLocation} from '../filter';
 import {AbortablePromise} from '../abort';
 import {elementAdded, elementRemoved, observeElement} from '../observe';
 import {splitTerms} from '../split';
@@ -98,6 +98,7 @@ const isInterestingJob = job => {
   if (company && isExcludedCompany(company)) return false;
 
   const location = attributes.childNodes[2]?.textContent?.trim();
+  if (isExcludedLocation(location)) return false;
   if (location?.match(/\bSan Leandro\b/)) return false; // Wells Fargo
 
   return true;

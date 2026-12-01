@@ -1,5 +1,5 @@
 
-import {isExcludedCompany, isExcludedTitle} from '../filter';
+import {isExcludedCompany, isExcludedTitle, isExcludedLocation} from '../filter';
 import {elementAdded, elementRemoved, observeElement} from '../observe';
 import {splitTerms} from '../split';
 import {Visibility, Styler} from '../styler';
@@ -57,6 +57,7 @@ const isInterestingJob = job => {
     if (locationParam && location === 'Remote') {
       return false;
     }
+    if (isExcludedLocation(location)) return false;
   }
 
   return true;

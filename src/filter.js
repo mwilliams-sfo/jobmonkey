@@ -114,3 +114,10 @@ const titleExclusions = [
 
 export const isExcludedTitle = title =>
   titleExclusions.some(it => title.match(it));
+
+
+const locationExclusions =
+  /, (?:AK|CO|DC|CT|DE|HI|ID|IL|IN|IA|KS|MA|MD|ME|MI|MN|MT|ND|NH|NJ|NY|OR|PA|RI|SD|VT|WA|WI)\b/;
+
+export const isExcludedLocation = location =>
+  location.match(locationExclusions);
