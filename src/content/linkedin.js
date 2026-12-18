@@ -259,12 +259,14 @@ const observeJobSearch = async (options) => {
 
 (async () => {
   if (document.readyState == 'loading') {
-    await new Promise(resolve => {
-      document.addEventListener('DOMContentLoaded', function listener(evt) {
-        document.removeEventListener('DOMContentLoaded', listener);
-        resolve();
-      });
-    });
+    const {promise, resolve} = Promise.withResolvers();
+    const listener = evt => resolve();
+    try {
+      document.addEventListener('DOMContentLoaded', listener);
+      await promise;
+    } finally {
+      document.removeEventListener('DOMContentLoaded', listener);
+    }
   }
 
   styler = new Styler(document);
