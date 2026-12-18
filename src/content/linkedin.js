@@ -1,6 +1,6 @@
 
 import {isExcludedCompany, isExcludedTitle, isExcludedLocation} from '../filter';
-import AbortablePromise from '../abortable-promise';
+import {abortScope} from '../abort';
 import {elementAdded, elementRemoved, observeElement} from '../observe';
 import {splitTerms} from '../split';
 import {Visibility, Styler} from '../styler';
@@ -14,8 +14,7 @@ const selectors = {
   feedItem: 'div > div > div > div > div[role=listitem]',
   feedItemHeaderText:
     'div > div > div:has(+ button[aria-label^="Open control menu for post by "]) > div > p',
-
-  moduleHeadline: 'div > div > p',
+  feedGamesComponent: 'div:has(> div > div > div > div[componentkey=feedRightNavGamesComponentRef])',
 
   jobSearchLayout: 'header:has(> div[componentkey=searchResultsHeaderComponent]) + div',
   jobList: 'div[componentkey=SearchResultsMainContent]',
@@ -31,10 +30,8 @@ const selectors = {
 
 let styler;
 
-const getPuzzleModules = parent =>
-  Array.from(parent.querySelectorAll(selectors.moduleHeadline))
-   .filter(it => it.textContent.trim() === 'Today\u2019s puzzles')
-   .map(it => it.parentNode.parentNode.parentNode);
+const getGameModules = parent =>
+  Array.from(parent.querySelectorAll(selectors.feedGamesComponent));
 
 const isSuggestedPost = feedItem =>
   feedItem
@@ -43,8 +40,8 @@ const isSuggestedPost = feedItem =>
     ?.trim() === 'Suggested';
 
 const scrubWorkspace = workspace => {
-  const puzzleModules = getPuzzleModules(workspace);
-  for (const module of puzzleModules) {
+  const gameModules = getGameModules(workspace);
+  for (const module of gameModules) {
     styler.setVisibility(module, Visibility.GONE);
   }
 };
@@ -192,25 +189,22 @@ const observeFeed = async (parent, options) => {
 const observeWorkspace = async (options) => {
   const signal = options?.signal;
   while (true) {
-    const workspace = await elementAdded(document, selectors.workspace, {signal});
-    scrubWorkspace(workspace);
-    const localController = new AbortController();
-    const observer =
-      new MutationObserver(mutationList => { scrubWorkspace(workspace); });
-    try {
-      const localSignal =
-        signal ? AbortSignal.any([signal, localController.signal]) :
-        localController.signal;
-
-      observer.observe(
-        workspace, {attributes: true, childList: true, subtree: true});
+    const workspace =
+      await elementAdded(document, selectors.workspace, {signal});
+    await abortScope(signal, async (localSignal) => {
       observeFeed(workspace, {signal: localSignal});
 
-      await elementRemoved(document, workspace, {signal});
-    } finally {
-      observer.disconnect();
-      localController.abort(Error('Task complete'));
-    }
+      scrubWorkspace(workspace);
+      const observer =
+        new MutationObserver(mutationList => { scrubWorkspace(workspace); });
+      try {
+        observer.observe(
+          workspace, {attributes: true, childList: true, subtree: true});
+        await elementRemoved(document, workspace, {signal});
+      } finally {
+        observer.disconnect();
+      }
+    });
   }
 };
 
@@ -243,17 +237,11 @@ const observeJobSearch = async (options) => {
   while (true) {
     const layout =
       await elementAdded(document, selectors.jobSearchLayout, {signal});
-    const localController = new AbortController();
-    try {
-      const localSignal =
-        signal ? AbortSignal.any([signal, localController.signal]) :
-        localController.signal;
+    await abortScope(signal, async (localSignal) => {
       observeJobList(layout, {signal: localSignal});
       observeJobDetails(layout, {signal: localSignal});
       await elementRemoved(document, layout, {signal});
-    } finally {
-      localController.abort(Error('Task complete'));
-    }
+    });
   }
 };
 
